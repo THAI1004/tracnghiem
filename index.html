@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc nghiệm Xã hội học</title>
+<style>
+  :root{
+    --bg:#fdf6e3;
+    --card:#ffffff;
+    --red:#d33b3b;
+    --red-dark:#b22222;
+    --text:#222;
+    --muted:#666;
+    --border:#e2e2e2;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+  }
+  .container{
+    max-width:640px;
+    margin:0 auto;
+    padding:16px;
+    padding-bottom:80px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:20px;
+    margin-bottom:16px;
+    box-shadow:0 1px 4px rgba(0,0,0,0.06);
+  }
+  h2{margin-top:0;}
+  label{
+    display:block;
+    font-weight:600;
+    margin-bottom:6px;
+    margin-top:14px;
+  }
+  input[type=text]{
+    width:100%;
+    padding:12px 14px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    font-size:16px;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    background:var(--red);
+    color:white;
+    border:none;
+    padding:14px 22px;
+    border-radius:10px;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    width:100%;
+    margin-top:20px;
+  }
+  .btn:disabled{
+    background:#ccc;
+    cursor:not-allowed;
+  }
+  .btn-secondary{
+    background:#444;
+  }
+  .error-text{
+    color:var(--red);
+    font-size:13px;
+    margin-top:6px;
+    display:none;
+  }
+
+  /* Header sticky */
+  .quiz-header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:14px 18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:16px;
+    box-shadow:0 1px 4px rgba(0,0,0,0.08);
+  }
+  .timer{
+    font-size:26px;
+    font-weight:700;
+    color:var(--red);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .timer.danger{
+    color:var(--red-dark);
+    animation:pulse 1s infinite;
+  }
+  @keyframes pulse{
+    0%{opacity:1;}
+    50%{opacity:.5;}
+    100%{opacity:1;}
+  }
+  .submit-btn{
+    background:var(--red);
+    color:white;
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    font-weight:600;
+    cursor:pointer;
+    font-size:15px;
+  }
+  .submit-btn:disabled{
+    background:#ccc;
+    cursor:not-allowed;
+  }
+
+  /* Warning banner */
+  .warning-banner{
+    position:fixed;
+    top:16px;
+    left:50%;
+    transform:translateX(-50%) translateY(-120%);
+    background:var(--red-dark);
+    color:white;
+    padding:14px 24px;
+    border-radius:10px;
+    font-weight:600;
+    box-shadow:0 4px 12px rgba(0,0,0,0.25);
+    z-index:200;
+    transition:transform .4s ease;
+    max-width:90%;
+    text-align:center;
+  }
+  .warning-banner.show{
+    transform:translateX(-50%) translateY(0);
+  }
+
+  /* Question */
+  .q-title{
+    font-weight:700;
+    margin-bottom:14px;
+    line-height:1.5;
+  }
+  .option{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:12px 14px;
+    margin-bottom:10px;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .option:hover{
+    border-color:#bbb;
+  }
+  .option.selected{
+    border-color:#2e9e4f;
+    background:#eefcf1;
+  }
+  .option input{
+    margin-top:3px;
+  }
+  .option-label{
+    font-weight:600;
+    margin-right:4px;
+  }
+
+  /* Modal overlay */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.65);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:300;
+    padding:20px;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal-box{
+    background:white;
+    border-radius:16px;
+    padding:28px 24px;
+    text-align:center;
+    max-width:340px;
+  }
+  .modal-box h3{
+    margin-top:0;
+    color:var(--red-dark);
+  }
+  .modal-box .btn{margin-top:18px;}
+
+  .hidden{display:none !important;}
+
+  .result-score{
+    font-size:40px;
+    font-weight:800;
+    color:var(--red);
+    text-align:center;
+    margin:10px 0;
+  }
+  .saving-note{
+    text-align:center;
+    color:var(--muted);
+    font-size:14px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ===== SCREEN 1: NHẬP THÔNG TIN ===== -->
+  <div id="screen-info" class="card">
+    <h2>Bài kiểm tra: Xã hội học</h2>
+    <p>Vui lòng nhập đầy đủ thông tin trước khi bắt đầu làm bài. Thời gian làm bài: <b>20 phút</b>.</p>
+
+    <label for="input-name">Họ và tên</label>
+    <input type="text" id="input-name" placeholder="Nguyễn Văn A">
+    <div class="error-text" id="error-name">Vui lòng nhập họ tên.</div>
+
+    <label for="input-class">Lớp</label>
+    <input type="text" id="input-class" placeholder="VD: K65-XHH01">
+    <div class="error-text" id="error-class">Vui lòng nhập lớp.</div>
+
+    <button class="btn" id="btn-start">Bắt đầu làm bài</button>
+  </div>
+
+  <!-- ===== SCREEN 2: LÀM BÀI ===== -->
+  <div id="screen-quiz" class="hidden">
+    <div class="quiz-header">
+      <div class="timer" id="timer-display">⏱ 20:00</div>
+      <button class="submit-btn" id="btn-submit">Nộp bài</button>
+    </div>
+
+    <div id="questions-container"></div>
+  </div>
+
+  <!-- ===== SCREEN 3: KẾT QUẢ ===== -->
+  <div id="screen-result" class="card hidden">
+    <h2>Kết quả bài làm</h2>
+    <p id="result-name-class"></p>
+    <div class="result-score" id="result-score"></div>
+    <p class="saving-note" id="saving-note">Đang lưu kết quả...</p>
+  </div>
+
+</div>
+
+<!-- Banner cảnh báo còn 5 phút -->
+<div class="warning-banner" id="warning-banner">⚠ Bạn còn 5 phút làm bài!</div>
+
+<!-- Modal hết giờ -->
+<div class="modal-overlay" id="modal-timeup">
+  <div class="modal-box">
+    <h3>⏰ Đã hết thời gian làm bài!</h3>
+    <p>Bài làm của bạn đã được tự động nộp.</p>
+    <button class="btn" id="btn-view-result">Xem kết quả</button>
+  </div>
+</div>
+
+<!-- Modal chúc mừng khi nộp bài thủ công -->
+<div class="modal-overlay" id="modal-complete">
+  <div class="modal-box">
+    <h3 style="color:#2e9e4f;">🎉 Chúc mừng bạn đã hoàn thành bài thi!</h3>
+    <p>Bài làm của bạn đã được ghi nhận.</p>
+    <button class="btn" id="btn-view-result-complete">Xem kết quả</button>
+  </div>
+</div>
+
+<!-- Modal xác nhận nộp bài (thay cho confirm() vì bị chặn trong iframe) -->
+<div class="modal-overlay" id="modal-confirm-submit">
+  <div class="modal-box">
+    <h3 id="confirm-submit-title">Xác nhận nộp bài</h3>
+    <p id="confirm-submit-message">Bạn có chắc chắn muốn nộp bài?</p>
+    <button class="btn" id="btn-confirm-submit-yes">Nộp bài</button>
+    <button class="btn btn-secondary" id="btn-confirm-submit-no">Tiếp tục làm bài</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CẤU HÌNH
+   ============================================================ */
+// Dán URL Web App Apps Script của bạn vào đây (xem hướng dẫn deploy)
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwUgBLYH0JguWSsoU7OC5GS5BgIFkk0ZMoe21Wp05DjnA3e0V4xPnrlJXK80rJepnD_rA/exec";
+
+const TOTAL_TIME_SECONDS = 20 * 60; // 20 phút
+const WARNING_AT_SECONDS = 5 * 60;  // cảnh báo khi còn 5 phút
+
+/* ============================================================
+   DỮ LIỆU CÂU HỎI (trích từ file đề)
+   ============================================================ */
+const QUESTIONS = [
+  {
+    id: 1,
+    text: "Xã hội học là gì?",
+    options: {
+      a: "Là khoa học xã hội nghiên cứu về cơ cấu xã hội.",
+      b: "Là khoa học về các quan hệ, tương tác giữa các nhân tố hợp thành hệ thống xã hội.",
+      c: "Là khoa học về các quy luật của các hành vi, hành động của các thành viên xã hội.",
+      d: "Cả a, b, c."
+    },
+    answer: "d"
+  },
+  {
+    id: 2,
+    text: "Thuật ngữ xã hội học ra đời vào năm nào?",
+    options: { a: "1823", b: "1923", c: "1839", d: "1849" },
+    answer: "c"
+  },
+  {
+    id: 3,
+    text: "Ai được coi là người khai sinh, đặt nền móng cho sự ra đời của xã hội học?",
+    options: { a: "Max Weber", b: "Auguste Comte", c: "Karl Marx", d: "V.I. JaĐốp" },
+    answer: "b"
+  },
+  {
+    id: 4,
+    text: "Để khẳng định là 1 khoa học mang tính thực chứng cao, xã hội học sử dụng phương pháp nghiên cứu nào sau đây?",
+    options: {
+      a: "Phương pháp phân tích tài liệu, phương pháp quan sát.",
+      b: "Phương pháp phỏng vấn.",
+      c: "Phương pháp Ankét.",
+      d: "Cả a, b, c."
+    },
+    answer: "d"
+  },
+  {
+    id: 5,
+    text: "Ai là người đưa ra quan điểm: Xã hội học là khoa học về hành động xã hội?",
+    options: { a: "Auguste Comte", b: "Herbert Spencer", c: "Max Weber", d: "Emile Durkheim" },
+    answer: "c"
+  },
+  {
+    id: 6,
+    text: "Ai là người đưa ra quan điểm: Vấn đề không phải là nghiên cứu thế giới, vấn đề là cải tạo thế giới?",
+    options: { a: "Auguste Comte", b: "Herbert Spencer", c: "K.Marx", d: "Emile Durkheim" },
+    answer: "c"
+  },
+  {
+    id: 7,
+    text: "Ai là người đưa ra quan điểm: Cơ thể xã hội như là cơ thể sống?",
+    options: { a: "Auguste Comte", b: "Herbert Spencer", c: "K.Marx", d: "Emile Durkheim" },
+    answer: "b"
+  },
+  {
+    id: 8,
+    text: "Nhà xã hội nào cuối thế kỷ 19 đầu thế kỷ 20 là người nghiên cứu về hiện tượng tự tử?",
+    options: { a: "Auguste Comte", b: "Herbert Spencer", c: "K.Marx", d: "Emile Durkheim" },
+    answer: "d"
+  },
+  {
+    id: 9,
+    text: "Đâu là chức năng cơ bản của xã hội học?",
+    options: {
+      a: "Chức năng nhận thức",
+      b: "Chức năng tư tưởng",
+      c: "Chức năng thực tiễn",
+      d: "Cả 3 chức năng trên"
+    },
+    answer: "d"
+  },
+  {
+    id: 10,
+    text: "Đâu là nhiệm vụ cơ bản của xã hội học?",
+    options: {
+      a: "Nghiên cứu lý luận",
+      b: "Nghiên cứu thực nghiệm",
+      c: "Nghiên cứu ứng dụng",
+      d: "Cả 3 nhiệm vụ trên"
+    },
+    answer: "d"
+  },
+  {
+    id: 11,
+    text: "Lĩnh vực Xã hội học nghiên cứu về hệ thống tri thức chung nhất và khái quát nhất của xã hội học là quan điểm của trường phái xã hội học nào?",
+    options: {
+      a: "Xã hội học đại cương",
+      b: "Xã hội học chuyên biệt",
+      c: "Xã hội học ứng dụng",
+      d: "Cả 3 trường phái trên"
+    },
+    answer: "a"
+  },
+  {
+    id: 12,
+    text: "Lĩnh vực xã hội học nghiên cứu xã hội ở quy mô lớn như cơ cấu xã hội, phân tầng xã hội, hệ thống xã hội…, là của trường phái xã hội học nào?",
+    options: {
+      a: "Xã hội học vi mô",
+      b: "Xã hội học ứng dụng",
+      c: "Xã hội học vĩ mô",
+      d: "Xã hội học tích hợp"
+    },
+    answer: "c"
+  },
+  {
+    id: 13,
+    text: "Ban đầu, A.Comte đặt tên \"Xã hội học\" là gì?",
+    options: {
+      a: "Xã hội học",
+      b: "Vật lý học xã hội",
+      c: "Tâm lý học xã hội",
+      d: "Triết học xã hội"
+    },
+    answer: "b"
+  },
+  {
+    id: 14,
+    text: "Ở Việt Nam hiện nay đào tạo những bậc học nào đối với chuyên ngành Xã hội học?",
+    options: { a: "Cử nhân", b: "Thạc sĩ", c: "Tiến sĩ", d: "Cả 3 phương án trên" },
+    answer: "d"
+  },
+  {
+    id: 15,
+    text: "Đối tượng nghiên cứu của Xã hội học là:",
+    options: {
+      a: "Cơ cấu xã hội",
+      b: "Tương tác xã hội, quan hệ xã hội",
+      c: "Hành động xã hội",
+      d: "Cả 3 phương án trên"
+    },
+    answer: "d"
+  }
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let studentName = "";
+let studentClass = "";
+let answers = {};       // { 1: 'a', 2: 'd', ... }
+let timeLeft = TOTAL_TIME_SECONDS;
+let timerInterval = null;
+let warned = false;
+let submitted = false;
+
+/* ============================================================
+   DOM REFS
+   ============================================================ */
+const screenInfo = document.getElementById('screen-info');
+const screenQuiz = document.getElementById('screen-quiz');
+const screenResult = document.getElementById('screen-result');
+const timerDisplay = document.getElementById('timer-display');
+const warningBanner = document.getElementById('warning-banner');
+const modalTimeup = document.getElementById('modal-timeup');
+const questionsContainer = document.getElementById('questions-container');
+const btnSubmit = document.getElementById('btn-submit');
+
+/* ============================================================
+   SCREEN 1: XỬ LÝ FORM NHẬP THÔNG TIN
+   ============================================================ */
+document.getElementById('btn-start').addEventListener('click', () => {
+  const nameInput = document.getElementById('input-name');
+  const classInput = document.getElementById('input-class');
+  const errorName = document.getElementById('error-name');
+  const errorClass = document.getElementById('error-class');
+
+  let valid = true;
+  if (!nameInput.value.trim()) {
+    errorName.style.display = 'block';
+    valid = false;
+  } else {
+    errorName.style.display = 'none';
+  }
+  if (!classInput.value.trim()) {
+    errorClass.style.display = 'block';
+    valid = false;
+  } else {
+    errorClass.style.display = 'none';
+  }
+  if (!valid) return;
+
+  studentName = nameInput.value.trim();
+  studentClass = classInput.value.trim();
+
+  screenInfo.classList.add('hidden');
+  screenQuiz.classList.remove('hidden');
+
+  renderQuestions();
+  startTimer();
+});
+
+/* ============================================================
+   SCREEN 2: RENDER CÂU HỎI
+   ============================================================ */
+function renderQuestions() {
+  questionsContainer.innerHTML = '';
+  QUESTIONS.forEach((q, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const title = document.createElement('div');
+    title.className = 'q-title';
+    title.textContent = `Câu ${idx + 1}: ${q.text}`;
+    card.appendChild(title);
+
+    Object.entries(q.options).forEach(([key, label]) => {
+      const opt = document.createElement('label');
+      opt.className = 'option';
+      opt.id = `opt-${q.id}-${key}`;
+
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = `q-${q.id}`;
+      radio.value = key;
+      radio.addEventListener('change', () => selectAnswer(q.id, key));
+
+      const text = document.createElement('span');
+      text.innerHTML = `<span class="option-label">${key.toUpperCase()}.</span> ${label}`;
+
+      opt.appendChild(radio);
+      opt.appendChild(text);
+      card.appendChild(opt);
+    });
+
+    questionsContainer.appendChild(card);
+  });
+}
+
+function selectAnswer(questionId, key) {
+  answers[questionId] = key;
+  // bỏ highlight cũ, set highlight mới
+  document.querySelectorAll(`[id^="opt-${questionId}-"]`).forEach(el => {
+    el.classList.remove('selected');
+  });
+  document.getElementById(`opt-${questionId}-${key}`).classList.add('selected');
+}
+
+/* ============================================================
+   ĐỒNG HỒ ĐẾM NGƯỢC
+   ============================================================ */
+function startTimer() {
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+
+    if (timeLeft === WARNING_AT_SECONDS && !warned) {
+      showWarningBanner();
+      warned = true;
+    }
+
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      clearInterval(timerInterval);
+      handleTimeUp();
+    }
+
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+  const s = (timeLeft % 60).toString().padStart(2, '0');
+  timerDisplay.textContent = `⏱ ${m}:${s}`;
+  timerDisplay.classList.toggle('danger', timeLeft <= WARNING_AT_SECONDS);
+}
+
+function showWarningBanner() {
+  warningBanner.classList.add('show');
+  setTimeout(() => {
+    warningBanner.classList.remove('show');
+  }, 5000);
+}
+
+/* ============================================================
+   NỘP BÀI (THỦ CÔNG) & HẾT GIỜ (TỰ ĐỘNG)
+   ============================================================ */
+btnSubmit.addEventListener('click', () => {
+  if (submitted) return;
+  openConfirmSubmitModal();
+});
+
+function openConfirmSubmitModal() {
+  const unanswered = QUESTIONS
+    .map((q, idx) => ({ idx: idx + 1, id: q.id }))
+    .filter(item => !answers[item.id]);
+
+  const titleEl = document.getElementById('confirm-submit-title');
+  const msgEl = document.getElementById('confirm-submit-message');
+
+  if (unanswered.length > 0) {
+    titleEl.textContent = '⚠ Bạn còn câu chưa làm!';
+    const list = unanswered.map(item => item.idx).join(', ');
+    msgEl.textContent = `Bạn chưa chọn đáp án cho câu: ${list} (còn ${unanswered.length} câu). Bạn vẫn muốn nộp bài chứ?`;
+  } else {
+    titleEl.textContent = 'Xác nhận nộp bài';
+    msgEl.textContent = 'Bạn đã trả lời đủ tất cả các câu. Bạn có chắc chắn muốn nộp bài?';
+  }
+
+  document.getElementById('modal-confirm-submit').classList.add('show');
+}
+
+document.getElementById('btn-confirm-submit-no').addEventListener('click', () => {
+  document.getElementById('modal-confirm-submit').classList.remove('show');
+});
+
+document.getElementById('btn-confirm-submit-yes').addEventListener('click', () => {
+  document.getElementById('modal-confirm-submit').classList.remove('show');
+  finishQuiz('manual');
+});
+
+function handleTimeUp() {
+  if (submitted) return;
+  finishQuiz('timeup');
+}
+
+document.getElementById('btn-view-result').addEventListener('click', () => {
+  modalTimeup.classList.remove('show');
+  showResultScreen();
+});
+
+document.getElementById('btn-view-result-complete').addEventListener('click', () => {
+  document.getElementById('modal-complete').classList.remove('show');
+  showResultScreen();
+});
+
+function lockForm() {
+  document.querySelectorAll('#questions-container input[type=radio]').forEach(el => {
+    el.disabled = true;
+  });
+  btnSubmit.disabled = true;
+}
+
+function finishQuiz(source) {
+  if (submitted) return;
+  submitted = true;
+  clearInterval(timerInterval);
+  lockForm();
+
+  const score = calculateScore();
+
+  if (source === 'timeup') {
+    modalTimeup.classList.add('show');
+  } else {
+    document.getElementById('modal-complete').classList.add('show');
+  }
+
+  sendResultToSheet(score);
+}
+
+function calculateScore() {
+  let correct = 0;
+  QUESTIONS.forEach(q => {
+    if (answers[q.id] === q.answer) correct++;
+  });
+  return correct;
+}
+
+function showResultScreen(scoreParam) {
+  const score = scoreParam !== undefined ? scoreParam : calculateScore();
+  screenQuiz.classList.add('hidden');
+  screenResult.classList.remove('hidden');
+  document.getElementById('result-name-class').textContent =
+    `Thí sinh: ${studentName} — Lớp: ${studentClass}`;
+  document.getElementById('result-score').textContent =
+    `${score} / ${QUESTIONS.length} câu đúng`;
+}
+
+/* ============================================================
+   GỬI DỮ LIỆU LÊN GOOGLE SHEET (qua Apps Script Web App)
+   ============================================================ */
+function sendResultToSheet(score) {
+  const savingNote = document.getElementById('saving-note');
+
+  const payload = {
+    hoTen: studentName,
+    lop: studentClass,
+    answers: QUESTIONS.map(q => answers[q.id] || ''), // mảng theo đúng thứ tự câu 1..15
+    tongDung: score,
+    tongSoCau: QUESTIONS.length,
+    thoiGianNop: new Date().toISOString()
+  };
+
+  fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  })
+    .then(() => {
+      if (savingNote) savingNote.textContent = 'Đã lưu kết quả thành công.';
+    })
+    .catch(() => {
+      if (savingNote) savingNote.textContent = 'Lưu kết quả thất bại — vui lòng chụp màn hình kết quả và báo giáo viên.';
+    });
+}
+</script>
+</body>
+</html>
